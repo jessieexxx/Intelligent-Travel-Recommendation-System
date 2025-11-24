@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: try-first
+  web:
+    resources:
+        static-locations:
+          -classpath:/static/
+          -file:uploads/
+
+#数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/travel_system
+    username: root
+    password: 2222aaaa
+
+#mybatis日志输出
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.travelsystem.entity
+
+#配置端口
+server:
+  address: 0.0.0.0
+  port: 8080  # 可根据需要修改端口号

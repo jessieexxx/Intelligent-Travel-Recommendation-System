@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的游记 - 智能旅游规划平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; margin: 0;">
+    <div class="content" style="flex: 1;">
+        <!-- 顶部导航栏 -->
+        <nav style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+            <div class="logo">Traveller Just</div>
+            <ul>
+                <li><a href="/">首页</a></li>
+                <li><a href="/search">景点搜索</a></li>
+                <li><a href="/recommend">旅游推荐</a></li>
+                <li><a href="/route">路线规划</a></li>
+                <li><a href="/diary">旅游日记</a></li>
+                <li><a href="/login" class="login">登录</a></li>
+            </ul>
+        </nav>
+
+        <!-- 子导航栏 -->
+        <section id="diary-subnav" style="position: sticky; top: 60px; background-color: #fff; z-index: 999; padding: 10px; border-bottom: 1px solid #ccc; display: flex; gap: 20px; justify-content: center;">
+            <button class="subnav-btn" data-target="explore">游记展示</button>
+            <button class="subnav-btn" data-target="editor">创建游记</button>
+            <button class="subnav-btn active" data-target="mydiary">我的游记</button>
+        </section>
+
+        <!-- 主要内容区域 -->
+        <main>
+            <!-- 我的游记 -->
+            <section id="mydiary">
+                <h2>我的游记</h2>
+                <p>这里显示用户自己发布的游记（可与后台数据绑定）</p>
+            </section>
+        </main>
+
+        <!-- 浮动购物车 -->
+        <div class="floating-cart" id="floatingCart">
+            <button class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </button>
+        </div>
+    </div>
+    <footer style="background-color:transparent; text-align: center; padding: 1rem;">
+        <div class="footer-container">
+            <p>&copy; 2025 智能旅游规划平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cartBtn = document.querySelector('.cart-btn');
+            if (cartBtn) {
+                cartBtn.addEventListener('click', function () {
+                    window.location.href = '/route'; // 跳转到路线规划页面
+                });
+            } else {
+                console.warn('购物车按钮未找到！');
+            }
+        });
+    </script>
+    <script type="module">
+        import { API_Nieym, API_Guojz } from './js/config.js';
+        // 将变量设置为全局变量，这样其他脚本就可以访问
+        window.API_Nieym = API_Nieym;
+        window.API_Guojz = API_Guojz;
+    </script>
+</body>
+</html> 

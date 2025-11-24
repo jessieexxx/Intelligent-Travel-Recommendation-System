@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Traveller Just</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="modal-content">
+            <h2>登录</h2>
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <div class="button-group">
+                <button class="login-btn">登录</button>
+                <button class="register-btn" onclick="showRegisterModal()">注册</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="registerModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeRegisterModal()">&times;</span>
+            <h2>注册</h2>
+            <div class="form-group">
+                <label for="registerUsername">用户名</label>
+                <input type="text" id="registerUsername" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">密码</label>
+                <input type="password" id="registerPassword" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" placeholder="请再次输入密码">
+            </div>
+            <button class="register-submit-btn" onclick="register()">注册</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { API_Nieym, API_Guojz } from './js/config.js';
+        // 将变量设置为全局变量，这样其他脚本就可以访问
+        window.API_Nieym = API_Nieym;
+        window.API_Guojz = API_Guojz;
+    </script>
+
+    <script>
+        // 登录功能
+        document.querySelector('.login-btn').addEventListener('click', async function(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_Nieym}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.code === 1) {
+                    // 登录成功
+                    const loginInfo = result.data;
+                    localStorage.setItem('token', loginInfo.token);
+                    localStorage.setItem('username', loginInfo.username);
+                    localStorage.setItem('name', loginInfo.name);
+                    localStorage.setItem('userId', loginInfo.id);
+                    window.location.href = '/'; // 重定向到首页
+                } else {
+                    // 登录失败
+                    alert(result.msg || '登录失败，请检查用户名和密码');
+                }
+            } catch (error) {
+                console.error('登录请求失败:', error);
+                alert('登录请求失败，请稍后重试');
+            }
+        });
+
+        // 显示注册模态框
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        // 关闭注册模态框
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        // 注册功能
+        async function register() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !password || !confirmPassword) {
+                alert('请填写完整的注册信息');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_Nieym}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.code === 1) {
+                    alert('注册成功！');
+                    closeRegisterModal();
+                    // 清空注册表单
+                    document.getElementById('registerUsername').value = '';
+                    document.getElementById('registerPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    alert(result.msg || '注册失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('注册请求失败:', error);
+                alert('注册请求失败，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html> 

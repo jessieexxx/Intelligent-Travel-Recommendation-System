@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能旅游规划平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="content">
+        <!-- 顶部导航栏 -->
+        <nav>
+            <div class="logo">Traveller Just</div>
+            <ul>
+                <li><a href="/" class="active">首页</a></li>
+                <li><a href="/search">景点搜索</a></li>
+                <li><a href="/recommend">旅游推荐</a></li>
+                <li><a href="/route">路线规划</a></li>
+                <li><a href="/diary">旅游日记</a></li>
+                <li><a href="/login" class="login">登录</a></li>
+            </ul>
+        </nav>
+
+        <!-- 主要内容区域 -->
+        <main>
+            <!-- 欢迎模块 -->
+            <section class="module welcome-module">
+                <div class="module-container">
+                    <h2>欢迎使用智能旅游规划平台</h2>
+                    <p>为您提供个性化的旅游路线规划和景点推荐服务</p>
+                    <div class="search-box">
+                        <input type="text" placeholder="输入目的地、景点或城市...">
+                        <button><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 热门目的地 -->
+            <section class="module destinations-module">
+                <div class="module-container">
+                    <h3>热门目的地</h3>
+                    <div class="destination-grid">
+                        <div class="destination-card">
+                            <img src="images/beijing.jpg" alt="北京">
+                            <h4>北京</h4>
+                            <p>历史文化名城，现代都市魅力</p>
+                        </div>
+                        <div class="destination-card">
+                            <img src="images/shanghai.jpg" alt="上海">
+                            <h4>上海</h4>
+                            <p>东方明珠，国际大都市</p>
+                        </div>
+                        <div class="destination-card">
+                            <img src="images/guangzhou.jpg" alt="广州">
+                            <h4>广州</h4>
+                            <p>美食天堂，岭南文化</p>
+                        </div>
+                        <div class="destination-card">
+                            <img src="images/shenzhen.jpg" alt="深圳">
+                            <h4>深圳</h4>
+                            <p>创新之城，现代都市</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 特色功能 -->
+            <section class="module features-module">
+                <div class="module-container">
+                    <h3>特色功能</h3>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <i class="fas fa-route"></i>
+                            <h4>智能路线规划</h4>
+                            <p>根据您的偏好自动规划最优路线</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <h4>景点推荐</h4>
+                            <p>个性化推荐热门景点和隐藏景点</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h4>行程管理</h4>
+                            <p>轻松管理您的旅行计划和行程</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-comments"></i>
+                            <h4>社区互动</h4>
+                            <p>分享旅行经验，获取实用建议</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 用户评价 -->
+            <section class="module testimonials-module">
+                <div class="module-container">
+                    <h3>用户评价</h3>
+                    <div class="testimonials-grid">
+                        <div class="testimonial-card">
+                            <div class="user-info">
+                                <img src="images/user1.jpg" alt="用户头像">
+                                <div>
+                                    <h4>张先生</h4>
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>"这个平台帮我规划了一次完美的北京之旅，路线安排非常合理，景点推荐也很准确。"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="user-info">
+                                <img src="images/user2.jpg" alt="用户头像">
+                                <div>
+                                    <h4>李女士</h4>
+                                    <div class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>"界面设计很友好，功能也很实用，特别是智能推荐功能，帮我发现了很多有趣的景点。"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>关于我们</h4>
+                <ul>
+                    <li><a href="#">公司简介</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">加入我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>帮助中心</h4>
+                <ul>
+                    <li><a href="#">使用指南</a></li>
+                    <li><a href="#">常见问题</a></li>
+                    <li><a href="#">意见反馈</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>关注我们</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                    <a href="#"><i class="fab fa-weibo"></i></a>
+                    <a href="#"><i class="fab fa-qq"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 智能旅游规划平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

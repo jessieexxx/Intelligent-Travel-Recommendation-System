@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游推荐 - 智能旅游规划平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/recommend.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* 美化下拉菜单 */
+        select {
+            width: 80px;
+            height: 45px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            font-size: 16px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="gray" class="bi bi-caret-down-fill" viewBox="0 0 16 16"><path d="M7.247 11.14l-4.796-5.481C2.451 5.253 2.675 5 3.054 5h9.892c.38 0 .603.253.603.659 0 .106-.03.21-.086.3l-4.796 5.481a.513.513 0 0 1-.77 0z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+        }
+
+        /* 增加间距和对齐 */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .filter-item {
+            flex: 0 1 auto;
+            min-width: 80px;
+        }
+
+        /* 优化网格布局 */
+        .result-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: #fff;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+
+        }
+
+        /* 统一样式 */
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; margin: 0;">
+    <div class="content" style="flex: 1;">
+        <!-- 顶部导航栏 -->
+        <nav style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+            <div class="logo">Traveller Just</div>
+            <ul>
+                <li><a href="/" >首页</a></li>
+                <li><a href="/search">景点搜索</a></li>
+                <li><a href="/recommend" class="active">旅游推荐</a></li>
+                <li><a href="/route">路线规划</a></li>
+                <li><a href="/diary">旅游日记</a></li>
+                <li><a href="/login" class="login">登录</a></li>
+            </ul>
+        </nav>
+        <!-- 主要内容区域 -->
+        <main style="display: flex; flex-direction: column; align-items: center;">
+            <!-- 搜索框 -->
+            <div style="width: 100%; max-width: 600px; margin-bottom: 20px; display: flex; align-items: center;">
+                <input type="text" placeholder="输入关键词进行搜索..." style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-right: 10px;">
+                <button style="padding: 10px 20px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">搜索</button>
+            </div>
+
+            <!-- 推荐内容区域 -->
+            <section id="recommend-content">
+                <!-- 筛选栏 -->
+                <div class="filter-container" style="margin-bottom: 20px;">
+                    <!-- 类型 -->
+                    <div class="filter-item">
+                        <label for="type">类型</label>
+                        <select id="type">
+                            <option value="室内">室内</option>
+                            <option value="室外">室外</option>
+                            <option value="综合">综合</option>
+                        </select>
+                    </div>
+
+                    <!-- 价格 -->
+                    <div class="filter-item">
+                        <label for="price">价格</label>
+                        <select id="price">
+                            <option value="免费">免费</option>
+                            <option value="付费">付费</option>
+                        </select>
+                    </div>
+
+                    <!-- 推荐游玩时长 -->
+                    <div class="filter-item">
+                        <label for="duration">推荐游玩时长</label>
+                        <select id="duration">
+                            <option value="半天">半天</option>
+                            <option value="一天">一天</option>
+                            <option value="多日">多日</option>
+                        </select>
+                    </div>
+
+                    <!-- 适合人群 -->
+                    <div class="filter-item">
+                        <label for="suitable">适合人群</label>
+                        <select id="suitable">
+                            <option value="情侣">情侣</option>
+                            <option value="亲子">亲子</option>
+                            <option value="独游">独游</option>
+                            <option value="老人友好">老人友好</option>
+                        </select>
+                    </div>
+
+                    <!-- 宠物友好 -->
+                    <div class="filter-item">
+                        <label for="petFriendly">宠物友好</label>
+                        <select id="petFriendly">
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+
+                    <!-- 开放时间 -->
+                    <div class="filter-item">
+                        <label for="openingHours">开放时间</label>
+                        <select id="openingHours">
+                            <option value="全天">全天</option>
+                            <option value="上午">上午</option>
+                            <option value="下午">下午</option>
+                            <option value="限时开放">限时开放</option>
+                        </select>
+                    </div>
+
+                    <!-- 景点主题 -->
+                    <div class="filter-item">
+                        <label for="theme">景点主题</label>
+                        <select id="theme">
+                            <option value="自然风光">自然风光</option>
+                            <option value="人文历史">人文历史</option>
+                            <option value="城市探索">城市探索</option>
+                            <option value="文化艺术">文化艺术</option>
+                            <option value="活动体验">活动体验</option>
+                            <option value="本地特色">本地特色</option>
+                        </select>
+                    </div>
+
+                    <!-- 热度 & 个性推荐 -->
+                    <div class="filter-item">
+                        <label for="sorting">筛选方式</label>
+                        <select id="sorting">
+                            <option value="自己筛选">自己筛选</option>
+                            <option value="个性推荐">个性推荐</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="getRecommendations()" class="search-btn">获取推荐</button>
+
+                <div id="attractions-list" class="attractions-grid">
+                    <!-- 景点列表将通过JavaScript动态加载 -->
+                </div>
+
+                <!-- 分页控件 -->
+                <div class="pagination" style="margin-top: 20px; display: flex; gap: 10px; align-items: center; justify-content: center;">
+                    <button id="prevPage" onclick="changePage(-1)" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">上一页</button>
+                    <span id="currentPage" style="line-height: 30px;">第 1 页</span>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <input type="number" id="pageInput" min="1" value="1" style="width: 60px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: center;">
+                        <button id="jumpButton" onclick="jumpToPage()" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">跳转</button>
+                    </div>
+                    <button id="nextPage" onclick="changePage(1)" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">下一页</button>
+                </div>
+            </section>
+
+            <!-- 推荐景点区域 -->
+            <section style="width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: start;">
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot1.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点1</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot2.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点2</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot3.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点3</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot4.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点4</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot5.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点5</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot6.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点6</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot7.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点7</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between;">
+                    <img src="images/spot8.jpg" alt="景点缩略图" class="attraction-image" style="width: 100%;">
+                    <div class="attraction-content" style="flex-grow: 1;">
+                        <h3 class="attraction-title">景点8</h3>
+                        <p class="attraction-desc">推荐理由或简介...</p>
+                    </div>
+                    <div class="attraction-meta">
+                        <span class="rating">★★★★☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入</button>
+                    </div>
+                </div>
+                <div class="attraction-card" style="border: 1px solid transparent; padding: 10px; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between; visibility: hidden;">
+                    <img src="images/transparent.jpg" alt="占位缩略图" class="attraction-image" style="width: 100%; visibility: hidden;">
+                    <div class="attraction-content" style="flex-grow: 1; visibility: hidden;">
+                        <h3 class="attraction-title">占位</h3>
+                        <p class="attraction-desc">占位...</p>
+                    </div>
+                    <div class="attraction-meta" style="visibility: hidden;">
+                        <span class="rating">☆☆☆☆☆</span>
+                        <button class="add-btn" style="padding: 5px 10px; background-color: transparent; color: transparent; border: none; border-radius: 4px; cursor: default;">加入</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        <!-- 只保留这一个浮动购物车 -->
+        <div class="floating-cart" id="floatingCart">
+            <button class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </button>
+            <div class="cart-modal" id="cartModal" style="display:none;">
+                <div class="cart-content">
+                    <h3>已选景点</h3>
+                    <div class="cart-items" id="cartItems"></div>
+                    <div class="cart-actions">
+                        <button class="clear-btn">清空</button>
+                        <button class="plan-btn" onclick="window.location.href='/route'">去规划</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer style="background-color: transparent; text-align: center; padding: 1rem;">
+        <div class="footer-container">
+            <p>&copy; 2025 智能旅游规划平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+    <script type="module">
+        import { API_Nieym, API_Guojz } from './js/config.js';
+        // 将变量设置为全局变量，这样其他脚本就可以访问
+        window.API_Nieym = API_Nieym;
+        window.API_Guojz = API_Guojz;
+    </script>
+    <script type="module" src="js/main.js"></script>
+    <script>
+        // 添加分页相关变量
+        let currentPage = 1;
+        const pageSize = 4;
+
+        // 获取景点推荐
+        async function getRecommendations(page = 1) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录');
+                window.location.href = '/login';
+                return;
+            }
+
+            const sorting = document.getElementById('sorting').value;
+            let attractions = [];
+
+            try {
+                if (sorting === '自己筛选') {
+                    // 使用原有的筛选接口
+                    const filters = {
+                        type: document.getElementById('type').value,
+                        price: document.getElementById('price').value,
+                        recommendedDuration: document.getElementById('duration').value,
+                        suitableFor: document.getElementById('suitable').value,
+                        petFriendly: document.getElementById('petFriendly').value === '1',
+                        openingHours: document.getElementById('openingHours').value,
+                        theme: document.getElementById('theme').value,
+                        sorting: sorting,
+                        page: page,
+                        pageSize: pageSize
+                    };
+
+                    const response = await fetch(`${API_Nieym}/attractions/recommend`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'token': token
+                        },
+                        body: JSON.stringify(filters)
+                    });
+
+                    const result = await response.json();
+                    if (result.code === 1) {
+                        attractions = result.data;
+                    } else {
+                        throw new Error(result.msg || '获取景点推荐失败');
+                    }
+                } else {
+                    // 使用个性推荐接口
+                    const userId = localStorage.getItem('userId');
+                    if (!userId) {
+                        throw new Error('用户ID不存在');
+                    }
+
+                    const response = await fetch(`${API_Guojz}/api/v1/recommendation/recommend`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            user_id: parseInt(userId),
+                            page: page,
+                            page_size: pageSize
+                        })
+                    });
+
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        // 转换数据结构以匹配现有展示逻辑
+                        attractions = result.data.map(item => ({
+                            id: item.spot_id,
+                            name: item.name,
+                            description: item.description,
+                            province: item.province,
+                            imageUrl: item.image_url,
+                            hot: item.popularity,
+                            rating: item.rating
+                        }));
+                    } else {
+                        throw new Error(result.message || '获取个性推荐失败');
+                    }
+                }
+
+                displayAttractions(attractions);
+                // 更新当前页码显示
+                document.getElementById('currentPage').textContent = `第 ${page} 页`;
+                document.getElementById('pageInput').value = page;
+                currentPage = page;
+            } catch (error) {
+                console.error('获取景点推荐失败:', error);
+                alert(error.message || '获取景点推荐失败，请稍后重试');
+            }
+        }
+
+        // 切换页面
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage < 1) return;
+            getRecommendations(newPage);
+        }
+
+        // 跳转到指定页面
+        function jumpToPage() {
+            const pageInput = document.getElementById('pageInput');
+            const newPage = parseInt(pageInput.value);
+            
+            if (isNaN(newPage) || newPage < 1) {
+                alert('请输入有效的页码');
+                pageInput.value = currentPage;
+                return;
+            }
+            
+            getRecommendations(newPage);
+        }
+
+        // 页面加载时获取第一页数据
+        document.addEventListener('DOMContentLoaded', function() {
+            getRecommendations(1);
+        });
+
+        // 显示景点列表
+        function displayAttractions(attractions) {
+            const container = document.querySelector('section[style*="grid-template-columns: repeat(4, 1fr)"]');
+            container.innerHTML = ''; // 清空容器
+
+            if (attractions.length === 0) {
+                const noResults = document.createElement('div');
+                noResults.style.cssText = 'grid-column: 1/-1; text-align: center; padding: 20px; color: #666;';
+                noResults.textContent = '暂无景点数据';
+                container.appendChild(noResults);
+                return;
+            }
+
+            attractions.forEach(attraction => {
+                const card = document.createElement('div');
+                card.className = 'attraction-card';
+                card.style.cssText = 'border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; cursor: pointer;';
+                card.onclick = () => showAttractionDetail(attraction);
+
+                // 创建图片元素
+                const img = document.createElement('img');
+                img.src = getImageProxyUrl(attraction.imageUrl);
+                img.alt = attraction.name;
+                img.className = 'attraction-image';
+                img.style.cssText = 'width: 100%; height: 200px; object-fit: cover; border-radius: 4px;';
+
+                card.innerHTML = `
+                    <div class="attraction-content" style="margin-top: 10px;">
+                        <h3 class="attraction-title" style="margin: 0 0 10px 0; font-size: 16px;">${attraction.name}</h3>
+                        <p class="attraction-desc" style="margin: 0 0 10px 0; font-size: 14px; color: #666;">点击查看详情</p>
+                        <div class="attraction-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="hot" style="font-size: 12px; color: #888;">热度：${attraction.hot}</span>
+                            <span class="rating" style="font-size: 12px; color: #888;">评分：${attraction.rating.toFixed(1)}</span>
+                            <button class="add-btn" onclick="event.stopPropagation(); toggleAttraction(${attraction.id}, '${attraction.name}')" 
+                                style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                                加入
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // 将图片插入到卡片的最前面
+                card.insertBefore(img, card.firstChild);
+                container.appendChild(card);
+            });
+        }
+
+        // 获取图片代理URL
+        function getImageProxyUrl(originalUrl) {
+            const token = localStorage.getItem('token');
+            return `${API_Nieym}/attractions/imageProxy?url=${encodeURIComponent(originalUrl)}&token=${token}`;
+        }
+
+        // 显示景点详情
+        async function showAttractionDetail(attraction) {
+            // 记录点击信息
+            try {
+                const token = localStorage.getItem('token');
+                const userId = localStorage.getItem('userId');
+                
+                if (userId) {
+                    const response = await fetch(`${API_Nieym}/clicks`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'token': token
+                        },
+                        body: JSON.stringify({
+                            userId: parseInt(userId),
+                            attractionId: attraction.id
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    console.log('点击记录结果:', result);
+                }
+            } catch (error) {
+                console.error('记录点击信息失败:', error);
+            }
+
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+
+            // 创建详情内容
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white;
+                padding: 20px;
+                border-radius: 8px;
+                max-width: 800px;
+                width: 90%;
+                max-height: 90vh;
+                overflow-y: auto;
+                position: relative;
+            `;
+
+            content.innerHTML = `
+                <button onclick="this.parentElement.parentElement.remove()" 
+                    style="position: absolute; right: 10px; top: 10px; background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">×</button>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <img src="${getImageProxyUrl(attraction.imageUrl)}" alt="${attraction.name}" 
+                        style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 4px;">
+                    <div>
+                        <h2 style="margin: 0 0 10px 0; font-size: 24px;">${attraction.name}</h2>
+                        <p style="margin: 0 0 10px 0; color: #666;">${attraction.province}</p>
+                        <div style="margin-top: 20px;">
+                            <h3 style="margin: 0 0 10px 0; font-size: 18px;">景点介绍</h3>
+                            <p style="margin: 0; line-height: 1.6; color: #333;">${attraction.description || '暂无介绍'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+
+            // 点击模态框背景关闭
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // 修改发布游记函数
+        async function publishDiary() {
+            const title = document.getElementById('diaryTitle').value.trim();
+            const content = document.getElementById('diaryContent').value.trim();
+            const token = localStorage.getItem('token');
+
+            // 表单验证
+            if (!title) {
+                alert('请输入标题');
+                return;
+            }
+            if (!content) {
+                alert('请输入内容');
+                return;
+            }
+
+            // 检查是否登录
+            if (!token) {
+                alert('请先登录');
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                // 先调用压缩接口
+                const compressResponse = await fetch(`${API_Guojz}/api/v1/compression/compress`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: content
+                    })
+                });
+
+                const compressResult = await compressResponse.json();
+                
+                if (!compressResult.success) {
+                    throw new Error('内容压缩失败');
+                }
+
+                // 调用发布接口
+                const response = await fetch(`${API_Nieym}/diary/write`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'token': token
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content,
+                        content_zip: compressResult.compressed_data,
+                        imageUrl: uploadedImageUrl,
+                        spots: selectedSpots
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.code === 1) {
+                    alert('发布成功');
+                    // 清空表单
+                    document.getElementById('diaryTitle').value = '';
+                    document.getElementById('diaryContent').value = '';
+                    removeImage();
+                    selectedSpots = [];
+                    updateSpotsList();
+                    // 切换到我的游记页面
+                    document.querySelectorAll('.subnav-btn').forEach(btn => btn.classList.remove('active'));
+                    document.querySelector('[data-target="mydiary"]').classList.add('active');
+                    document.querySelectorAll('main > section').forEach(section => section.style.display = 'none');
+                    document.getElementById('mydiary').style.display = 'block';
+                    // 重新加载游记列表
+                    loadMyDiaries();
+                } else {
+                    alert(result.msg || '发布失败');
+                }
+            } catch (error) {
+                console.error('发布失败:', error);
+                alert('发布失败，请稍后重试');
+            }
+        }
+    </script>
+
+    <style>
+        .filter-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+
+        .search-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .search-btn:hover {
+            background-color: #45a049;
+        }
+
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .attraction-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .attraction-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .attraction-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .attraction-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .rating {
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        .location {
+            color: #666;
+        }
+
+        .no-results {
+            text-align: center;
+            grid-column: 1/-1;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</body>
+</html> 

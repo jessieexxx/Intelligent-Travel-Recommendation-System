@@ -1,0 +1,15 @@
+{
+  "name": "travel",
+  "version": "1.0.0",
+  "description": "智能旅游规划平台",
+  "main": "src/js/script.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Your Name",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

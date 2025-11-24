@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行照片动画生成器</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAjpJREFUWEftl79rFEEUx7/vjQYRJIVdLEQQFCxEsBAEQbC3EhsLwUoQxMo/QbCwshBs/AusxEpBEESwEAQLESwEQRAEwUoQhCBE8n4y7N3e7c3u3d6ewYV7zc3OvM/3+2beG6K+NGf+OOcT4B8DkLQP4BEAB4BJ5XvlXyUAkrYBXEwWvQbwjPnvygAkbQI4l1j0BsAO8++VAEjaALCUWPQOwC7znxMDSFoHcD6x6D2APeZfxgKQtAbgYmLRBwD7zL+NBVAF4H9LhaTVKgDKAEi6AeBSYtEnAJ+Zf6kKQNIKgMuJRYcAvjD/XBWApGUAVxKLvgL4yvxTVQCSrgG4mlj0DcA35h+rApC0BOBaYtF3AD+Yv68KQNIigOuJRT8B/GT+rioASdcB3Ews+gXgF/N3VQFIWgBwK7HoN4DfzN9UBVAF4L8lSZIWANxMLPoD4A/zt2MBSJoHcDux6BjAMfM3YwFImgNwJ7HoL4C/zF+PBSBpFsDdxKITACfMX40FIGkGwL3EohMAJ8xfjgUgaRrA/cSiUwCnzF+MBSBpCsCDxKJBgEHm98cCkDQO4HliURlAmfm9sQAkDQF4kVg0DFCG+d1KACQRQPQ0rPEfAXhZ+2lY4zZsAGgA/gEdf6wh7Q6d7QAAAABJRU5ErkJggg==">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            color: #1890ff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .current-music-info {
+            flex: 1;
+            color: #1890ff;
+            font-size: 14px;
+            margin-left: 16px;
+            padding: 4px 8px;
+            background: #e6f7ff;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .preview-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .animation-display {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-image-container {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            background: black;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: move;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .preview-image-container.dragging {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+
+        .preview-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            z-index: 2;
+        }
+
+        .delete-btn:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .drag-handle {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .preview-image-container:hover .drag-handle {
+            opacity: 1;
+        }
+
+        button {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background: #40a9ff;
+        }
+
+        button:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+
+        .empty-text {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-button {
+            padding: 8px 16px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .upload-button:hover {
+            background-color: #40a9ff;
+        }
+
+        /* 音乐搜索对话框样式 */
+        .music-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .music-dialog-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .music-dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .music-dialog-header h3 {
+            margin: 0;
+            color: #1890ff;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+        }
+
+        .music-search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .music-search-box input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .music-search-results {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .music-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .music-item:hover {
+            background: #f5f5f5;
+        }
+
+        .music-item-info {
+            flex: 1;
+        }
+
+        .music-item-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .music-item-artist {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .music-item-duration {
+            font-size: 12px;
+            color: #999;
+            margin-left: 10px;
+        }
+
+        .preview-button, .use-button {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            background-color: #1890ff;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 8px;
+            min-width: 60px;
+        }
+        
+        .preview-button:hover, .use-button:hover {
+            background-color: #40a9ff;
+        }
+        
+        .preview-button:active, .use-button:active {
+            background-color: #096dd9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="page-title">旅行照片动画生成器</h1>
+        
+        <div class="upload-section">
+            <input type="file" id="photoUpload" accept="image/*" multiple style="display: none;">
+            <button class="upload-button" onclick="document.getElementById('photoUpload').click()">选择照片</button>
+            <input type="file" id="musicUpload" accept="audio/*" style="display: none;">
+            <button class="upload-button" onclick="document.getElementById('musicUpload').click()">本地音乐</button>
+            <button class="upload-button" id="searchMusicBtn">搜索音乐</button>
+            <div id="currentMusicInfo" class="current-music-info">当前未选择音乐</div>
+        </div>
+        
+        <div id="previewSection" class="preview-section">
+            <div class="empty-text">请选择照片上传</div>
+        </div>
+        
+        <div class="animation-section">
+            <button id="generateButton" disabled>生成动画</button>
+            <div class="animation-display">
+                <div class="empty-text">照片动画将在这里显示</div>
+            </div>
+        </div>
+
+        <!-- 添加音乐搜索对话框 -->
+        <div id="musicSearchDialog" class="music-dialog">
+            <div class="music-dialog-content">
+                <div class="music-dialog-header">
+                    <h3>搜索音乐</h3>
+                    <button class="close-button" onclick="document.getElementById('musicSearchDialog').style.display='none'">×</button>
+                </div>
+                <div class="music-search-box">
+                    <input type="text" id="musicSearchInput" placeholder="输入歌曲名或歌手名搜索">
+                    <button id="searchButton">搜索</button>
+                </div>
+                <div id="musicSearchResults" class="music-search-results">
+                    <!-- 搜索结果将在这里显示 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="travelAnimation.js"></script>
+</body>
+</html> 

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>简易日记系统</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .hidden { display: none; }
+        .section { margin-bottom: 20px; }
+        input, textarea { display: block; margin: 5px 0; padding: 8px; width: 300px; }
+        button { padding: 6px 12px; margin-top: 10px; }
+        #diary-list { margin-top: 20px; }
+        .diary-item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<h2>欢迎使用简易日记系统</h2>
+
+<!-- 登录注册页面 -->
+<div id="auth-section" class="section">
+    <h3>登录 / 注册</h3>
+    <input id="username" placeholder="用户名">
+    <input id="password" type="password" placeholder="密码">
+    <button onclick="login()">登录</button>
+    <button onclick="registerUser()">注册</button>
+    <p id="auth-message"></p>
+</div>
+
+<!-- 主界面 -->
+<div id="main-section" class="section hidden">
+    <h3>欢迎，<span id="user-display"></span></h3>
+
+    <div>
+        <h4>写日记</h4>
+        <input id="diary-title" placeholder="标题">
+        <textarea id="diary-content" placeholder="内容"></textarea>
+        <button onclick="writeDiary()">提交日记</button>
+        <p id="diary-message"></p>
+    </div>
+
+    <div>
+        <h4>我的日记</h4>
+        <button onclick="loadDiaries()">查看我的日记</button>
+        <div id="diary-list"></div>
+    </div>
+</div>
+
+<script>
+    let currentUserId = null;
+    let currentUsername = null;
+
+    function registerUser() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        fetch('/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `username=${username}&password=${password}`
+        })
+            .then(resp => resp.text())
+            .then(msg => document.getElementById('auth-message').innerText = msg);
+    }
+
+    function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        fetch('/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `username=${username}&password=${password}`
+        })
+            .then(resp => resp.text())
+            .then(result => {
+                if (result === 'OK') {
+                    fetch('/user/getUser', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                        body: `username=${username}&password=${password}`
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            currentUserId = data.id;
+                            currentUsername = data.username;
+                            document.getElementById('auth-section').classList.add('hidden');
+                            document.getElementById('main-section').classList.remove('hidden');
+                            document.getElementById('user-display').innerText = currentUsername;
+                        });
+                } else {
+                    document.getElementById('auth-message').innerText = '登录失败';
+                }
+            });
+    }
+
+    function writeDiary() {
+        const title = document.getElementById('diary-title').value;
+        const content = document.getElementById('diary-content').value;
+
+        const diaryData = {
+            userId: currentUserId,
+            title: title,
+            content: content
+        };
+
+        fetch('/diary/write', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(diaryData) // 将数据转为 JSON 格式
+        })
+            .then(res => res.json())  // 期望接收 JSON 格式的返回数据
+            .then(msg => {
+                document.getElementById('diary-message').innerText = msg.message;
+                document.getElementById('diary-title').value = '';
+                document.getElementById('diary-content').value = '';
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function loadDiaries() {
+        fetch('/diary/list', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `userId=${currentUserId}`
+        })
+            .then(res => res.json())
+            .then(list => {
+                const diaryList = document.getElementById('diary-list');
+                diaryList.innerHTML = '';
+                list.forEach(d => {
+                    const div = document.createElement('div');
+                    div.className = 'diary-item';
+                    div.innerHTML = `<h4>${d.title}</h4><p>${d.content}</p><small>${d.createdAt}</small>`;
+                    diaryList.appendChild(div);
+                });
+            });
+    }
+</script>
+</body>
+</html>

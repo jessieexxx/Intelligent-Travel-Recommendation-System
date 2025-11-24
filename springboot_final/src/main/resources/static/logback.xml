@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 控制台输出 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <!-- 格式化输出：
+                 %d 表示日期，%thread 表示线程名，
+                 %-5level 表示级别从左显示5个字符宽度，
+                 %logger 显示日志记录器的名称，
+                 %msg 日志内容，%n 换行 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 系统文件输出 -->
+<!--    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">-->
+<!--        &lt;!&ndash; 日志文件路径 &ndash;&gt;-->
+<!--        <file>D:/logs/application.log</file>-->
+<!--        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">-->
+<!--            &lt;!&ndash; 滚动日志文件名格式 &ndash;&gt;-->
+<!--            <fileNamePattern>D:/logs/lias-%d{yyyy-MM-dd}-%i.log</fileNamePattern>-->
+<!--            &lt;!&ndash; 最多保留30天的历史日志 &ndash;&gt;-->
+<!--            <maxHistory>30</maxHistory>-->
+<!--            &lt;!&ndash; 单个日志文件最大10MB &ndash;&gt;-->
+<!--            <maxFileSize>10MB</maxFileSize>-->
+<!--            &lt;!&ndash; 所有日志文件总大小限制 &ndash;&gt;-->
+<!--            <totalSizeCap>1GB</totalSizeCap>-->
+<!--        </rollingPolicy>-->
+<!--        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">-->
+<!--            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>-->
+<!--        </encoder>-->
+<!--    </appender>-->
+
+    <!-- 设置日志级别 -->
+    <root level="ALL">
+        <appender-ref ref="STDOUT"/>
+<!--        <appender-ref ref="FILE"/>-->
+    </root>
+
+<!--    &lt;!&ndash; 可以针对特定包设置不同日志级别 &ndash;&gt;-->
+<!--    <logger name="com.bupt" level="DEBUG"/>-->
+<!--    <logger name="org.springframework" level="WARN"/>-->
+</configuration>

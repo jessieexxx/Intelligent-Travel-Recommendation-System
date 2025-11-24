@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bupt.mapper.AttractionMapper">
+
+    <select id="selectAttractionsByFeatures" parameterType="map" resultType="com.bupt.pojo.Attraction">
+        SELECT a.id, a.`name`, a.hot, a.`province`, a.`image_url`, a.`description`, a.`rating`
+        FROM attractions a
+                 JOIN attraction_features f ON a.id = f.attraction_id
+        WHERE
+            (#{type} IS NULL OR f.type = #{type})
+          AND (#{price} IS NULL OR f.price = #{price})
+          AND (#{recommendedDuration} IS NULL OR f.recommended_duration = #{recommendedDuration})
+          AND (#{suitableFor} IS NULL OR f.suitable_for = #{suitableFor})
+          AND (#{petFriendly} IS NULL OR f.pet_friendly = #{petFriendly})
+          AND (#{openingHours} IS NULL OR f.opening_hours = #{openingHours})
+          AND (#{theme} IS NULL OR f.theme = #{theme})
+          LIMIT #{offset}, #{pageSize}
+    </select>
+
+
+    <select id="selectAttractionsByPage" resultType="com.bupt.pojo.Attraction">
+        SELECT * FROM attractions
+        ORDER BY id ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+</mapper>

@@ -1,0 +1,112 @@
+/* 景点搜索页面的样式 */
+
+body {
+    font-family: Arial, sans-serif;
+}
+
+nav {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 50px;
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+nav .logo {
+    position: absolute;
+    left: 59px;
+    top: 27px;
+    width: 145px;
+    height: 29px;
+    opacity: 1;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0px;
+    line-height: 28.13px;
+    color: rgba(48, 117, 198, 1);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+}
+
+nav ul li {
+    margin: 0 15px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #333;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+nav ul li a.active {
+    color: #3498db;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 5px;
+}
+
+nav ul li a::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 2px;
+    background: #3498db;
+    transition: width 0.3s;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+nav ul li a:hover::after {
+    width: 100%;
+}
+
+nav ul li a.login {
+    position: absolute;
+    left: 1249px;
+    top: 27px;
+    width: auto;
+    height: 25px;
+    opacity: 1;
+    text-align: right;
+    color: #333;
+    white-space: nowrap;
+}
+
+/* 其他特定于景点搜索页面的样式 */
+.search-bar {
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+}
+
+.search-bar input {
+    width: 300px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.search-bar button {
+    padding: 10px 20px;
+    margin-left: 10px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.search-bar button:hover {
+    background-color: #2980b9;
+} 

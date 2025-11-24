@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>景点搜索 - 智能旅游规划平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+        <div class="logo">Traveller Just</div>
+        <ul>
+            <li><a href="/">首页</a></li>
+            <li><a href="/search" class="active">景点搜索</a></li>
+            <li><a href="/recommend">旅游推荐</a></li>
+            <li><a href="/route">路线规划</a></li>
+            <li><a href="/diary">旅游日记</a></li>
+            <li><a href="/login" class="login" >登录</a></li>
+        </ul>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main style="display: flex; flex-direction: column; align-items: center; margin-top: 60px;">
+        <!-- 搜索栏 -->
+        <section class="search-bar" style="width: 100%; max-width: 600px; margin-bottom: 20px; display: flex; align-items: center;">
+            <input type="text" id="searchInput" placeholder="输入关键词..." style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-right: 10px;">
+            <button onclick="searchAttractions()" style="padding: 10px 20px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">搜索</button>
+        </section>
+
+        <!-- 搜索结果区域 -->
+        <section id="attractionsContainer" style="width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+            <!-- 景点卡片将通过JavaScript动态添加 -->
+        </section>
+
+        <!-- 分页控件 -->
+        <div class="pagination" style="margin-top: 20px; display: flex; gap: 10px; align-items: center;">
+            <button id="prevPage" onclick="changePage(-1)" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">上一页</button>
+            <span id="currentPage" style="line-height: 30px;">第 1 页</span>
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <input type="number" id="pageInput" min="1" value="1" style="width: 60px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; text-align: center;">
+                <button id="jumpButton" onclick="jumpToPage()" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">跳转</button>
+            </div>
+            <button id="nextPage" onclick="changePage(1)" style="padding: 5px 10px; background-color: #3498db; color: #fff; border: none; border-radius: 4px; cursor: pointer;">下一页</button>
+        </div>
+    </main>
+
+    <!-- 浮动购物车 -->
+    <div class="floating-cart" id="floatingCart">
+        <button class="cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+        </button>
+        <div class="cart-modal" id="cartModal" style="display:none;">
+            <div class="cart-content">
+                <h3>已选景点</h3>
+                <div class="cart-items" id="cartItems"></div>
+                <div class="cart-actions">
+                    <button class="clear-btn">清空</button>
+                    <button class="plan-btn" onclick="window.location.href='/route'">去规划</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background-color:transparent; text-align: center; padding: 1rem;">
+        <div class="footer-container">
+            <p>&copy; 2025 智能旅游规划平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { API_Nieym, API_Guojz } from './js/config.js';
+        // 将变量设置为全局变量，这样其他脚本就可以访问
+        window.API_Nieym = API_Nieym;
+        window.API_Guojz = API_Guojz;
+    </script>
+
+    <script type="module" src="js/main.js"></script>
+
+    <script>
+        let currentPage = 1;
+        const pageSize = 12;
+        let selectedAttractions = new Set();
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const username = localStorage.getItem('username');
+            const loginElement = document.querySelector('.login');
+
+            if (username) {
+                loginElement.textContent = `欢迎 ${username}`;
+                loginElement.removeAttribute('href');
+            } else {
+                loginElement.textContent = '登录';
+                loginElement.setAttribute('href', '/login');
+            }
+        }
+
+        // 获取景点数据
+        async function fetchAttractions(page) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_Nieym}/attractions/show`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'token': token
+                    },
+                    body: JSON.stringify({
+                        page: page,
+                        pageSize: pageSize
+                    })
+                });
+
+                const data = await response.json();
+                if (data.code === 1) {
+                    displayAttractions(data.data);
+                    // 更新当前页码显示和输入框
+                    document.getElementById('currentPage').textContent = `第 ${page} 页`;
+                    document.getElementById('pageInput').value = page;
+                } else {
+                    alert('获取景点数据失败：' + data.msg);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('获取景点数据失败，请稍后重试');
+            }
+        }
+
+        // 获取图片代理URL
+        function getImageProxyUrl(originalUrl) {
+            const token = localStorage.getItem('token');
+            return `${API_Nieym}/attractions/imageProxy?url=${encodeURIComponent(originalUrl)}&token=${token}`;
+        }
+
+        // 显示景点数据
+        function displayAttractions(attractions) {
+            const container = document.getElementById('attractionsContainer');
+            container.innerHTML = '';
+
+            attractions.forEach(attraction => {
+                const card = document.createElement('div');
+                card.className = 'attraction-card';
+                card.style.cssText = 'border: 1px solid #ccc; padding: 10px; transition: transform 0.2s; cursor: pointer;';
+                card.onclick = () => showAttractionDetail(attraction);
+
+                // 创建图片元素
+                const img = document.createElement('img');
+                img.src = getImageProxyUrl(attraction.imageUrl);
+                img.alt = attraction.name;
+                img.className = 'attraction-image';
+                img.style.cssText = 'width: 100%; height: 200px; object-fit: cover; border-radius: 4px;';
+
+                card.innerHTML = `
+                    <div class="attraction-content" style="margin-top: 10px;">
+                        <h3 class="attraction-title" style="margin: 0 0 10px 0; font-size: 16px;">${attraction.name}</h3>
+                        <p class="attraction-desc" style="margin: 0 0 10px 0; font-size: 14px; color: #666;">点击查看详情</p>
+                        <div class="attraction-meta" style="display: flex; flex-direction: column; gap: 5px;">
+                            <span class="location" style="font-size: 12px; color: #888;">${attraction.province}</span>
+                            <span class="hotness" style="font-size: 12px; color: #e67e22;">热度: ${attraction.hot || 0}</span>
+                            <span class="rating" style="font-size: 12px; color: #f1c40f;">评分: ${attraction.rating != null ? attraction.rating.toFixed(1) : 'N/A'}</span>
+                            <button class="add-btn" onclick="event.stopPropagation(); toggleAttraction(${attraction.id}, '${attraction.name}')" 
+                                style="padding: 5px 10px; background-color: ${selectedAttractions.has(attraction.id) ? '#e74c3c' : '#3498db'}; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+                                ${selectedAttractions.has(attraction.id) ? '取消' : '加入'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // 将图片插入到卡片的最前面
+                card.insertBefore(img, card.firstChild);
+                container.appendChild(card);
+            });
+        }
+
+        // 显示景点详情
+        async function showAttractionDetail(attraction) {
+            // 记录点击信息 (旧接口，保留)
+            try {
+                const token = localStorage.getItem('token');
+                const userId = localStorage.getItem('userId'); // 假设用户ID存储在localStorage中
+                
+                if (userId) {
+                    const response = await fetch(`${API_Nieym}/clicks`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'token': token
+                        },
+                        body: JSON.stringify({
+                            userId: parseInt(userId),
+                            attractionId: attraction.id
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    console.log('旧点击记录结果:', result); // 修改日志信息以区分
+                }
+            } catch (error) {
+                console.error('记录旧点击信息失败:', error);
+            }
+
+            // 添加新的点击记录接口调用
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_Nieym}/attractions/click`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'token': token
+                    },
+                    body: JSON.stringify({
+                        id: attraction.id
+                    })
+                });
+
+                const result = await response.json();
+                console.log('新点击记录结果:', result); // 添加日志信息
+
+                if (result.code !== 1) {
+                    console.warn('调用新点击记录接口失败:', result.msg); // 如果失败，记录警告
+                }
+
+            } catch (error) {
+                console.error('调用新点击记录接口失败:', error); // 捕获并记录错误
+            }
+
+            // 添加推荐系统的点击追踪接口调用
+            try {
+                const userId = localStorage.getItem('userId');
+                if (userId) {
+                    const response = await fetch(`${API_Guojz}/api/v1/recommendation/track-click`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            user_id: parseInt(userId),
+                            attraction_id: attraction.id
+                        })
+                    });
+
+                    const result = await response.json();
+                    console.log('推荐系统点击追踪结果:', result);
+
+                    if (result.status !== 'success') {
+                        console.warn('推荐系统点击追踪失败:', result);
+                    }
+                }
+            } catch (error) {
+                console.error('推荐系统点击追踪失败:', error);
+            }
+
+            // 创建模态框
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+
+            // 创建详情内容
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white;
+                padding: 20px;
+                border-radius: 8px;
+                max-width: 800px;
+                width: 90%;
+                max-height: 90vh;
+                overflow-y: auto;
+                position: relative;
+            `;
+
+            content.innerHTML = `
+                <button onclick="this.parentElement.parentElement.remove()" 
+                    style="position: absolute; right: 10px; top: 10px; background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">×</button>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <img src="${getImageProxyUrl(attraction.imageUrl)}" alt="${attraction.name}" 
+                        style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 4px;">
+                    <div>
+                        <h2 style="margin: 0 0 10px 0; font-size: 24px;">${attraction.name}</h2>
+                        <p style="margin: 0 0 10px 0; color: #666;">${attraction.province}</p>
+                        
+                        <div style="margin-top: 15px;">
+                            <span class="hotness" style="font-size: 14px; color: #e67e22; margin-right: 15px;">热度: ${attraction.hot || 0}</span>
+                            <span class="rating" style="font-size: 14px; color: #f1c40f;">当前评分: ${attraction.rating != null ? attraction.rating.toFixed(1) : 'N/A'}</span>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h3 style="margin: 0 0 10px 0; font-size: 18px;">景点介绍</h3>
+                            <p style="margin: 0; line-height: 1.6; color: #333;">${attraction.description || '暂无介绍'}</p>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h3 style="margin: 0 0 10px 0; font-size: 18px;">为景点评分</h3>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="number" id="attractionRatingInput" min="0" max="5" step="0.1" placeholder="0.0 - 5.0" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 100px;">
+                                <button onclick="submitAttractionRating(${attraction.id})" style="padding: 8px 15px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">提交评分</button>
+                            </div>
+                             <div id="ratingMessage" style="margin-top: 10px; font-size: 14px;"></div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+
+            // 点击模态框背景关闭
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // 提交景点评分函数
+        async function submitAttractionRating(attractionId) {
+            const ratingInput = document.getElementById('attractionRatingInput');
+            const ratingMessageDiv = document.getElementById('ratingMessage');
+            const scoreString = ratingInput.value.trim(); // 获取原始字符串并去除首尾空格
+            const score = parseFloat(scoreString);
+
+            // 验证是否是数字且在范围内
+            if (isNaN(score) || score < 0 || score > 5) {
+                ratingMessageDiv.style.color = 'red';
+                ratingMessageDiv.textContent = '请输入 0.0 到 5.0 之间的有效数字。';
+                return;
+            }
+
+            // 验证小数点位数：可以是整数，或者带有一位小数
+            const parts = scoreString.split('.');
+            if (parts.length === 2) { // 包含小数点
+                if (parts[1].length !== 1) {
+                    ratingMessageDiv.style.color = 'red';
+                    ratingMessageDiv.textContent = '评分最多只能有一位小数。';
+                    return;
+                }
+            } else if (parts.length > 2) { // 多个小数点，无效
+                 ratingMessageDiv.style.color = 'red';
+                 ratingMessageDiv.textContent = '无效的数字格式。';
+                 return;
+            } // 如果parts.length === 1 (没有小数点)，则允许整数
+
+            try {
+                ratingMessageDiv.style.color = ''; // 清空之前的颜色
+                ratingMessageDiv.textContent = '正在提交评分...';
+                const token = localStorage.getItem('token');
+                
+                const response = await fetch(`${API_Nieym}/attractions/rate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'token': token
+                    },
+                    body: JSON.stringify({
+                        id: attractionId,
+                        score: score
+                    })
+                });
+
+                const result = await response.json();
+                console.log('提交评分结果:', result);
+
+                if (result.code === 1) {
+                    ratingMessageDiv.style.color = 'green';
+                    ratingMessageDiv.textContent = '评分成功！';
+                    // TODO: 可选：刷新景点数据或更新显示的评分
+                } else {
+                    ratingMessageDiv.style.color = 'red';
+                    ratingMessageDiv.textContent = `评分失败: ${result.msg || '未知错误'}`;
+                }
+
+            } catch (error) {
+                console.error('提交评分失败:', error);
+                ratingMessageDiv.style.color = 'red';
+                ratingMessageDiv.textContent = `提交评分失败: ${error.message}`;
+            }
+        }
+
+        // 切换景点选择状态
+        function toggleAttraction(id, name) {
+            if (selectedAttractions.has(id)) {
+                selectedAttractions.delete(id);
+            } else {
+                selectedAttractions.add(id);
+            }
+            updateCartCount();
+            fetchAttractions(currentPage); // 刷新显示
+        }
+
+        // 更新购物车数量
+        function updateCartCount() {
+            const cartCount = document.querySelector('.cart-count');
+            cartCount.textContent = selectedAttractions.size;
+        }
+
+        // 切换页面
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage < 1) return;
+            currentPage = newPage;
+            fetchAttractions(currentPage);
+        }
+
+        // 跳转到指定页面
+        function jumpToPage() {
+            const pageInput = document.getElementById('pageInput');
+            const newPage = parseInt(pageInput.value);
+            
+            if (isNaN(newPage) || newPage < 1) {
+                alert('请输入有效的页码');
+                pageInput.value = currentPage;
+                return;
+            }
+            
+            currentPage = newPage;
+            fetchAttractions(currentPage);
+        }
+
+        // 搜索景点
+        async function searchAttractions() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (!searchTerm) {
+                alert('请输入搜索关键词');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_Guojz}/api/v1/search/attractions?q=${encodeURIComponent(searchTerm)}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    // 将搜索结果转换为与原有格式相同的结构，包含hot和rating字段
+                    const formattedResults = data.results.map(item => ({
+                        id: item.attraction_id,
+                        name: item.name,
+                        description: item.description || '暂无描述', // 确保空简介显示'暂无描述'
+                        province: item.location ? (item.location.split('/')[1] || '未知地区') : '未知地区', // 确保location存在再分割
+                        imageUrl: item.image_url, // 直接使用搜索接口返回的image_url
+                        hot: item.hot, // 添加hot字段
+                        rating: item.rating // 添加rating字段
+                    }));
+
+                    // 使用现有的displayAttractions函数显示结果
+                    displayAttractions(formattedResults);
+
+                    // 隐藏分页元素，先检查元素是否存在
+                    const prevPageBtn = document.getElementById('prevPage');
+                    const nextPageBtn = document.getElementById('nextPage');
+                    const pageInput = document.getElementById('pageInput');
+                    const currentPageSpan = document.getElementById('currentPage'); // 也要隐藏当前页码显示
+                    
+                    // 查找跳转按钮（通过onclick属性或父元素结构）
+                    // 根据HTML结构，跳转按钮是pageInput同级div中的第二个button
+                    const pageInputContainer = pageInput ? pageInput.parentElement : null;
+                    const jumpButton = pageInputContainer ? pageInputContainer.querySelector('button[onclick="jumpToPage()"]') : null; // 更精确地查找
+
+                    if (prevPageBtn) prevPageBtn.style.display = 'none';
+                    if (nextPageBtn) nextPageBtn.style.display = 'none';
+                    if (pageInput) pageInput.style.display = 'none';
+                    if (currentPageSpan) currentPageSpan.style.display = 'none';
+                    if (jumpButton) jumpButton.style.display = 'none';
+
+                } else {
+                    alert('搜索失败：' + (data.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请稍后重试');
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查登录状态
+            checkLoginStatus();
+            // 自动加载第一页景点数据
+            fetchAttractions(1);
+        });
+    </script>
+</body>
+</html> 

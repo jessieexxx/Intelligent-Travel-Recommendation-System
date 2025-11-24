@@ -1,0 +1,987 @@
+/* 页脚样式 */
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* 重置样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+}
+
+nav {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 50px;
+    background-color: #fff;
+    z-index: 1000;
+}
+
+nav .logo {
+    position: absolute;
+    left: 59px;
+    top: 27px;
+    width: 145px;
+    height: 29px;
+    opacity: 1;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0px;
+    line-height: 28.13px;
+    color: rgba(48, 117, 198, 1);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap; /* 防止换行 */
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+}
+
+nav ul li {
+    margin: 0 15px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #333;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+nav ul li a.active {
+    color: #3498db; /* 活动状态的蓝色 */
+    border-bottom: 2px solid #3498db; /* 下划线 */
+    padding-bottom: 5px;
+}
+
+nav ul li a::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 2px;
+    background: #3498db;
+    transition: width 0.3s;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+nav ul li a:hover::after {
+    width: 100%;
+}
+
+nav ul li a.login {
+    position: absolute;
+    left: 1249px;
+    top: 27px;
+    width: auto; /* 自动调整宽度以适应内容 */
+    height: 25px;
+    opacity: 1;
+    text-align: right;
+    color: #333;
+    white-space: nowrap; /* 防止换行 */
+}
+
+.main-content {
+    display: flex;
+    min-height: 80vh;
+}
+
+.left-section {
+    flex: 1;
+    padding: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+.left-section h1 {
+    font-size: 40px;
+    color: #3498db;
+    margin-bottom: 20px;
+}
+
+.left-section h2 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 40px;
+}
+
+.video-button {
+    display: flex;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.play-button {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    background-color: rgb(48, 117, 198);
+    border-radius: 25px;
+    box-shadow: 0px 4px 15px rgb(0, 0, 0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    margin-right: 10px;
+}
+
+.play-button::before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 8.5px solid transparent;
+    border-right: 8.5px solid transparent;
+    border-bottom: 14px solid rgb(255, 255, 255); /* 白色三角形 */
+    transform: translate(-50%, -50%) rotate(90deg); /* 居中并旋转 */
+    top: 50%;
+    left: 50%;
+}
+
+.play-button span::after {
+    content: "生成您的专属画像";
+    position: absolute;
+    left: 125px;
+    top: 499px;
+    width: 160px;
+    height: 28px;
+    opacity: 1;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0px;
+    line-height: 27.28px;
+    color: rgba(49, 49, 49, 1);
+    text-align: left;
+    vertical-align: top;
+}
+
+.custom-image-text {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0px;
+    line-height: 27.28px;
+    color: rgba(49, 49, 49, 1);
+    text-align: left;
+    vertical-align: top;
+}
+
+.filters {
+    display: flex;
+    justify-content: space-between;
+    border: 1px solid #3498db;
+    border-radius: 5px;
+    padding: 10px;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.filter-item span:first-child {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.filter-item span:last-child {
+    font-size: 16px;
+    color: #666;
+}
+
+.start-button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 15px 30px;
+    cursor: pointer;
+}
+
+/* 重置默认样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f5f5f5;
+}
+
+/* 导航栏样式 */
+.main-nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo a {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #007bff;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* 搜索框样式 */
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #f5f5f5;
+    border-radius: 20px;
+    padding: 0.5rem;
+}
+
+.search-box input {
+    border: none;
+    background: none;
+    padding: 0.5rem;
+    width: 200px;
+    outline: none;
+}
+
+.search-box button {
+    border: none;
+    background: none;
+    color: #666;
+    cursor: pointer;
+}
+
+/* 登录按钮和欢迎文字样式 */
+#loginBtn {
+    font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+    font-size: 0.95rem;
+    color: #007bff;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    background-color: rgba(0, 123, 255, 0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    text-decoration: none;
+}
+
+#loginBtn:hover {
+    background-color: rgba(0, 123, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+#loginBtn.welcome-text {
+    color: #28a745;
+    background-color: rgba(40, 167, 69, 0.1);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+#loginBtn.welcome-text:hover {
+    background-color: rgba(40, 167, 69, 0.2);
+    color: #218838;
+}
+
+/* 主要内容区域 */
+main {
+    margin-top: 80px;
+    padding: 2rem;
+}
+
+/* 模块样式 */
+.module {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+    padding: 2rem;
+}
+
+.module h2 {
+    color: #333;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+/* 搜索模块样式 */
+.search-container {
+    display: flex;
+    align-items: center;
+    border: 1px solid #3498db;
+    border-radius: 5px;
+    padding: 10px;
+    margin-left: 2%; /* 左边距 */
+    margin-right: 38%;   /* 右边距紧贴 */
+
+
+    background-color: #fff;
+}
+
+.search-item {
+    display: flex;
+    flex-direction: column;
+    margin: 0 15px;
+    font-size: 16px;
+    color: #333;
+    position: relative;
+}
+
+.search-item label {
+    margin-bottom: 5px;
+}
+
+.search-item::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #3498db;
+}
+
+.search-item:last-child::after {
+    display: none;
+}
+
+.search-item select {
+    width: 150px;
+    height: 32px;
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+    font-size: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="gray" class="bi bi-caret-down-fill" viewBox="0 0 16 16"><path d="M7.247 11.14l-4.796-5.481C2.451 5.253 2.675 5 3.054 5h9.892c.38 0 .603.253.603.659 0 .106-.03.21-.086.3l-4.796 5.481a.513.513 0 0 1-.77 0z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+}
+
+.search-button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.search-button:hover {
+    background-color: #2980b9;
+}
+
+/* 推荐模块样式 */
+.filter-container {
+    margin-bottom: 2rem;
+}
+
+.filter-container select {
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    width: 150px;
+}
+
+/* 浮动购物车样式 */
+.floating-cart {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+}
+
+.cart-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.cart-btn:hover {
+    transform: translateY(-2px);
+}
+
+.cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 购物车弹窗样式 */
+.cart-modal {
+    display: none;
+    position: relative;
+    bottom: 80px;
+    right: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    width: 300px;
+    z-index: 1002;
+    cursor: default;
+}
+
+.cart-content {
+    padding: 1rem;
+}
+
+.cart-content h3 {
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.cart-items {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.cart-item button {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.cart-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.cart-actions button {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.clear-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.plan-btn {
+    background: #28a745;
+    color: white;
+}
+
+/* 模态框样式 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1001;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 400px;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #007bff;
+}
+
+.modal h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.modal .form-group {
+    margin-bottom: 15px;
+}
+
+.modal label {
+    display: block;
+    margin-bottom: 5px;
+    color: #666;
+}
+
+.modal input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.modal .login-btn {
+    width: 100%;
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.modal .login-btn:hover {
+    background-color: #0056b3;
+}
+
+/* 页脚样式 */
+footer {
+    position: relative;
+    z-index: 1001;
+    color: #000;
+    padding: 2rem 0;
+    text-align: center;
+    margin-top: 2rem;
+}
+
+
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .nav-links {
+        gap: 1rem;
+    }
+
+    .search-box input {
+        width: 150px;
+    }
+
+    .module {
+        padding: 1rem;
+    }
+
+    .search-container {
+        flex-direction: column;
+    }
+
+    .cart-modal {
+        width: 90%;
+        right: 5%;
+    }
+}
+
+.right-section img {
+    position: absolute;
+    z-index: 1001;
+}
+
+/* 旅游插图样式 */
+.image-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px; /* 根据需要调整 */
+    margin: 0 auto;
+}
+
+.tour-image {
+    width: 100%;
+    clip-path: ellipse(60% 50%);
+    position: relative;
+    z-index: 1003;
+    border-radius: 0 0 0 20.96px; /* 添加圆角 */
+}
+
+/* 左侧筛选栏样式 */
+aside {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+}
+
+aside h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+    color: #333;
+}
+
+aside label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* 右侧搜索结果展示区样式 */
+section {
+    padding: 20px;
+}
+
+/* 排序选项栏样式 */
+section > div:first-child {
+    margin-bottom: 20px;
+}
+
+section button {
+    margin-right: 10px;
+    padding: 5px 10px;
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+section button:hover {
+    background-color: #2980b9;
+}
+
+/* 景点卡片网格样式 */
+.result-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.result-card:hover {
+    transform: scale(1.02);
+}
+
+.result-card img {
+    width: 100%;
+    height: auto;
+}
+
+.result-card h4 {
+    margin: 10px 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.result-card p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+/* 分页控制样式 */
+section > div:last-child {
+    margin-top: 20px;
+}
+
+section > div:last-child button {
+    margin: 0 5px;
+    padding: 5px 10px;
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+section > div:last-child button:hover {
+    background-color: #2980b9;
+}
+
+/* 游记创作与发布页样式 */
+#editor {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+#editor input[type="text"],
+#editor textarea {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+}
+#editor button {
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+#editor button:hover {
+    background-color: #2980b9;
+}
+
+/* 游记展示与浏览页样式 */
+#explore {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+#explore .diary-card {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+#explore .diary-card:hover {
+    transform: translateY(-5px);
+}
+#explore .diary-card img {
+    width: 100%;
+    height: auto;
+}
+#explore .diary-card h4 {
+    margin: 10px 0;
+    font-size: 16px;
+    color: #333;
+}
+#explore .diary-card p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+/* 游记详情页样式 */
+#detail {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+#detail img {
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+#detail h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+}
+#detail p {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 10px;
+}
+#detail button {
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: 10px;
+}
+#detail button:hover {
+    background-color: #2980b9;
+}
+
+.subnav-btn {
+    background-color: #f0f0f0; /* 添加背景颜色 */
+    border: 1px solid #ddd; /* 添加边框 */
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 5px; /* 添加圆角 */
+    transition: all 0.3s ease;
+    color: #333;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* 添加阴影 */
+}
+
+.subnav-btn:hover {
+    background-color: #e0e0e0; /* 悬停时背景颜色 */
+    color: #007BFF;
+}
+
+.subnav-btn.active {
+    background-color: #d0d0d0; /* 活动状态背景颜色 */
+    border-bottom: 2px solid #007BFF;
+    font-weight: bold;
+}
+
+/* 景点卡片样式 */
+/* 卡片容器外层 grid 保持不变 */
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+  min-height: 0; /* ✅ 防止父容器撑开最后一行错位 */
+}
+  
+  /* 小卡片样式 */
+  .attraction-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  
+  .attraction-card:hover {
+    transform: translateY(-3px);
+  }
+  
+  .attraction-image {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+  }
+  
+  .attraction-content {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  
+  .attraction-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111827;
+  }
+  
+  .attraction-desc {
+    font-size: 0.85rem;
+    color: #6b7280;
+    flex-grow: 1;
+    margin-bottom: 8px;
+  }
+  
+  .attraction-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .rating {
+    font-size: 0.85rem;
+    color: #f59e0b;
+  }
+  
+  .add-btn {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  
+  .add-btn:hover {
+    background-color: #2563eb;
+  }
+  
+
+  

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bupt.mapper.PreferenceMapper">
+    
+    <update id="updatePreference">
+        UPDATE user_preferences 
+        SET travel_intensity = #{travelIntensity},
+            travel_style = #{travelStyle},
+            travel_partner = #{travelPartner},
+            travel_goal = #{travelGoal},
+            update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+    
+    <insert id="insertPreference">
+        INSERT INTO user_preferences 
+        (user_id, travel_intensity, travel_style, travel_partner, travel_goal, update_time)
+        VALUES 
+        (#{userId}, #{travelIntensity}, #{travelStyle}, #{travelPartner}, #{travelGoal}, NOW())
+    </insert>
+    
+</mapper> 

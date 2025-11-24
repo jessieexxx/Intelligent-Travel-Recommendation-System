@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>路线规划 - 智能旅游规划平台</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/route.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        .route-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+            height: calc(200vh - 200px); /* 增加整体高度 就在这里调整地图大小*/
+        }
+        
+        #routeMap {
+            height: calc(100vh - 200px); /* 增加地图高度 */
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex: 1; /* 让地图占据剩余空间 */
+        }
+        
+        .route-steps {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-height: 200px; /* 限制步骤列表的最大高度 */
+            overflow-y: auto; /* 添加垂直滚动条 */
+        }
+        
+        .route-step {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .route-step:last-child {
+            border-bottom: none;
+        }
+        
+        .step-number {
+            width: 24px;
+            height: 24px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+        
+        .step-info {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .step-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 调整模块容器的样式 */
+        .module-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .results-module {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .results-module .module-container {
+            flex: 1;
+        }
+
+        /* 添加导航表单样式 */
+        .navigation-form {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+
+        .navigation-form input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .navigation-form button {
+            width: 100%;
+            padding: 0.5rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .navigation-form button:hover {
+            background-color: #2980b9;
+        }
+
+        /* 路线样式 */
+        .route-line {
+            stroke: #e74c3c;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 10;
+            animation: dash 1s linear infinite;
+        }
+
+        /* 添加选择对话框样式 */
+        .point-selection-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+        }
+
+        .point-selection-dialog button {
+            margin: 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+        }
+
+        .point-selection-dialog button:hover {
+            background: #2980b9;
+        }
+
+        /* 添加弹出框按钮样式 */
+        .leaflet-popup-content button {
+            margin: 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .leaflet-popup-content button:hover {
+            background: #2980b9;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+    </style>
+</head>
+<body style="display: flex; flex-direction: column; min-height: 100vh; margin: 0;">
+    <!-- 添加选择对话框 -->
+    <div id="pointSelectionDialog" class="point-selection-dialog">
+        <h3>选择操作</h3>
+        <button onclick="setAsStartPoint()">设为起点</button>
+        <button onclick="setAsEndPoint()">设为终点</button>
+        <button onclick="closeDialog()">取消</button>
+    </div>
+    <div class="content" style="flex: 1;">
+        <!-- 顶部导航栏 -->
+        <nav style="position: fixed; top: 0; width: 100%; z-index: 1000;">
+            <div class="logo">Traveller Just</div>
+            <ul>
+                <li><a href="/">首页</a></li>
+                <li><a href="/search">景点搜索</a></li>
+                <li><a href="/recommend">旅游推荐</a></li>
+                <li><a href="/route"class="active">路线规划</a></li>
+                <li><a href="/diary">旅游日记</a></li>
+                <li><a href="/login" class="login">登录</a></li>
+            </ul>
+        </nav>
+
+        <!-- 主要内容区域 -->
+        <main>
+            <section class="module cart-module">
+                <div class="module-container">
+                    <h2>路线规划</h2>
+                    <div class="cart-content">
+                        <h3>已选景点</h3>
+                        <div class="cart-items" id="cartItems">
+                            <!-- 购物车内容将在这里动态显示 -->
+                            <div class="cart-item">
+                                <img src="path/to/image.jpg" alt="景点缩略图" class="thumbnail">
+                                <div class="item-details">
+                                    <h4>景点名称</h4>
+                                    <p>简介 + 所属城市</p>
+                                    <p>开放时间 / 门票信息</p>
+                                    <label for="visitTime">安排时间：</label>
+                                    <select id="visitTime">
+                                        <option value="morning">上午</option>
+                                        <option value="afternoon">下午</option>
+                                        <option value="evening">晚上</option>
+                                    </select>
+                                    <button class="delete-btn">❌ 删除</button>
+                                    <button class="priority-btn">📍优先级</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="clear-btn">清空</button>
+                            <button class="plan-btn">开始规划</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 出行偏好设置 -->
+            <section class="module preferences-module">
+                <div class="module-container">
+                    <h3>出行偏好设置</h3>
+                    <div class="preferences-content">
+                        <!-- 1. 出行天数 -->
+                        <label for="tripDays" style="display:block;margin-top:10px;">你计划旅行几天？</label>
+                        <select id="tripDays">
+                            <option value="1">1天</option>
+                            <option value="2">2天</option>
+                            <option value="3">3天</option>
+                            <option value="4">4天</option>
+                            <option value="5">5天</option>
+                            <option value="6">6天</option>
+                            <option value="7">7天</option>
+                            <option value="8+">8天及以上</option>
+                        </select>
+
+                        <!-- 2. 每日游玩时段 -->
+                        <label style="display:block;margin-top:10px;">你每天打算几点出发、几点结束？</label>
+                        <input type="time" id="playStartTime" value="09:00"> -
+                        <input type="time" id="playEndTime" value="18:00">
+
+                        <!-- 3. 出行方式 -->
+                        <label for="transportMode" style="display:block;margin-top:10px;">主要的出行方式是什么？</label>
+                        <select id="transportMode">
+                            <option value="walk">步行</option>
+                            <option value="bike">骑行</option>
+                            <option value="drive">自驾</option>
+                            <option value="public">公共交通</option>
+                            <option value="taxi">打车</option>
+                            <option value="mixed">多种方式结合</option>
+                        </select>
+
+                        <!-- 4. 出行人数 -->
+                        <label for="groupSize" style="display:block;margin-top:10px;">一共有几个人一起出行？</label>
+                        <select id="groupSize">
+                            <option value="1">1人</option>
+                            <option value="2">2人</option>
+                            <option value="3-5">3 - 5人</option>
+                            <option value="6-10">6 - 10人</option>
+                            <option value="10+">10人以上</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 智能规划按钮 -->
+            <section class="module planning-module">
+                <div class="module-container">
+                    <button class="smart-plan-btn">🧠 一键智能规划行程</button>
+                </div>
+            </section>
+
+            <!-- 输出结果预览 -->
+            <section class="module results-module">
+                <div class="module-container">
+                    <h3>行程预览</h3>
+                    <div class="route-preview">
+                        <div class="navigation-form">
+                            <h3>路线导航</h3>
+                            <input type="text" id="startPoint" placeholder="起点（经度,纬度）" value="116.35127127170564,39.9595618854922">
+                            <input type="text" id="endPoint" placeholder="终点（经度,纬度）" value="116.35069727897645,39.96130112133296">
+                            <div id="waypointsContainer">
+                                <!-- 途经点将在这里动态添加 -->
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <label for="routeMode">导航模式：</label>
+                                <select id="routeMode" style="width: 100%; padding: 8px; margin-top: 5px;">
+                                    <option value="1">最短路径</option>
+                                    <option value="2" selected>最短时间</option>
+                                    <option value="3">混合交通</option>
+                                </select>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <label>出行方式：</label>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5px;">
+                                    <label style="display: flex; align-items: center; gap: 5px;">
+                                        <input type="checkbox" name="vehicles" value="walking" checked> 步行
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 5px;">
+                                        <input type="checkbox" name="vehicles" value="bicycle"> 自行车
+                                    </label>
+                                </div>
+                            </div>
+                            <button onclick="calculateRoute()">计算路线</button>
+                            <div id="routeInfo" style="margin-top: 10px; padding: 10px; background-color: #f8f9fa; border-radius: 4px;"></div>
+                        </div>
+                        <div id="routeMap"></div>
+                        <div class="route-steps">
+                            <h3>行程步骤</h3>
+                            <div id="routeSteps">
+                                <!-- 行程步骤将通过 JavaScript 动态添加 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 附近设施查询模块 -->
+            <section class="module nearby-facilities-module">
+                <div class="module-container">
+                    <h3>查询附近设施</h3>
+                    <div class="nearby-facilities-content">
+                        <input type="text" id="nearbyCoords" placeholder="选中地点坐标（经度,纬度）" style="width: 100%; padding: 0.5rem; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;" readonly>
+                        <select id="amenityType" style="width: 100%; padding: 0.5rem; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">全部</option>
+                            <option value="library">图书馆</option>
+                            <option value="university">大学</option>
+                            <option value="toilets">公共厕所</option>
+                            <option value="fast_food">快餐店</option>
+                            <option value="hospital">医院</option>
+                            <option value="restaurant">餐厅</option>
+                            <option value="childcare">托儿所</option>
+                            <option value="post_office">邮局</option>
+                            <option value="parking">停车场</option>
+                            <option value="bicycle_parking">自行车停车场</option>
+                            <option value="charging_station">充电站</option>
+                            <option value="parking_space">停车位</option>
+                        </select>
+                        <button onclick="searchNearbyFacilities()" style="width: 100%; padding: 0.5rem; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            查询附近设施
+                        </button>
+                        <div id="nearbyResults" style="margin-top: 10px;">
+                            <!-- 附近设施结果将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 底部操作栏 -->
+            <footer class="footer-container">
+                <button class="save-plan-btn">保存行程计划</button>
+                <button class="export-btn">导出为 PDF / 图片</button>
+                <button class="start-journey-btn">开始旅程</button>
+            </footer>
+        </main>
+    </div>
+    <footer style="background-color: #f5f5f5; text-align: center; padding: 1rem;">
+        <div class="footer-container">
+            <p>&copy; 2025 智能旅游规划平台. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script type="module">
+        import { API_Nieym, API_Guojz } from './js/config.js';
+        // 将变量设置为全局变量，这样其他脚本就可以访问
+        window.API_Nieym = API_Nieym;
+        window.API_Guojz = API_Guojz;
+    </script>
+    <script>
+        // 初始化地图
+        const map = L.map('routeMap').setView([39.9042, 116.4074], 13);
+        let routeLayer = null; // 用于存储路线图层
+        let selectedPoint = null; // 存储选中的点坐标 (这个变量可能不再需要，后续可以移除)
+        let clickMarker = null; // 存储右键点击时创建的临时标记
+
+        // 添加标记变量
+        let startMarker = null;
+        let endMarker = null;
+        let waypointMarkers = [];
+        let nearbyMarker = null; // 添加附近设施标记变量
+
+        // 定义不同标记的图标 (使用 Leaflet 默认图标，修改颜色)
+        const startIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        const endIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        const waypointIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // 添加黄色标记图标
+        const nearbyIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // 添加设施标记图标
+        const facilityIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-violet.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // 存储设施标记的数组
+        let facilityMarkers = [];
+
+        // 清除所有设施标记
+        function clearFacilityMarkers() {
+            facilityMarkers.forEach(marker => {
+                map.removeLayer(marker);
+            });
+            facilityMarkers = [];
+        }
+
+        // 添加地图图层
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // 禁用默认的右键菜单
+        map.on('contextmenu', function(e) {
+            e.originalEvent.preventDefault();
+        });
+
+        // 添加右键点击事件
+        map.on('contextmenu', function(e) {
+            // 如果已有临时标记，先移除
+            if (clickMarker) {
+                map.removeLayer(clickMarker);
+            }
+
+            // 创建新的临时标记
+            clickMarker = L.marker(e.latlng).addTo(map);
+
+            // 创建弹出菜单
+            const popupContent = document.createElement('div');
+            popupContent.style.cssText = 'min-width: 150px; text-align: center;';
+            
+            // 创建按钮容器
+            const buttonContainer = document.createElement('div');
+            buttonContainer.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
+            
+            // 创建起点按钮
+            const startButton = document.createElement('button');
+            startButton.textContent = '设为起点';
+            startButton.style.cssText = 'padding: 8px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer;';
+            startButton.onclick = function() {
+                setAsStartPoint(clickMarker.getLatLng());
+                map.closePopup();
+                // 移除临时标记
+                if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
+            };
+            
+            // 创建终点按钮
+            const endButton = document.createElement('button');
+            endButton.textContent = '设为终点';
+            endButton.style.cssText = 'padding: 8px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer;';
+            endButton.onclick = function() {
+                setAsEndPoint(clickMarker.getLatLng());
+                map.closePopup();
+                // 移除临时标记
+                if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
+            };
+
+            // 创建途经点按钮
+            const waypointButton = document.createElement('button');
+            waypointButton.textContent = '添加为途经点';
+            waypointButton.style.cssText = 'padding: 8px; background: #2ecc71; color: white; border: none; border-radius: 4px; cursor: pointer;';
+            waypointButton.onclick = function() {
+                addWaypoint(clickMarker.getLatLng());
+                map.closePopup();
+                // 移除临时标记
+                if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
+            };
+            
+            // 创建添加到查询设施按钮
+            const addNearbyButton = document.createElement('button');
+            addNearbyButton.textContent = '添加至查询设施';
+            addNearbyButton.style.cssText = 'padding: 8px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer;';
+            addNearbyButton.onclick = function() {
+                document.getElementById('nearbyCoords').value = `${clickMarker.getLatLng().lng},${clickMarker.getLatLng().lat}`;
+                // 移除旧的附近设施标记（如果存在）
+                if (nearbyMarker) {
+                    map.removeLayer(nearbyMarker);
+                }
+                // 添加新的黄色标记
+                nearbyMarker = L.marker(clickMarker.getLatLng(), { icon: nearbyIcon }).addTo(map);
+                map.closePopup();
+                // 移除临时标记
+                if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
+            };
+
+            // 添加按钮到容器
+            buttonContainer.appendChild(startButton);
+            buttonContainer.appendChild(endButton);
+            buttonContainer.appendChild(waypointButton);
+            buttonContainer.appendChild(addNearbyButton);
+            popupContent.appendChild(buttonContainer);
+            
+            // 显示弹出菜单
+            clickMarker.bindPopup(popupContent).openPopup();
+        });
+
+        // 加载 GeoJSON 数据
+        async function loadGeoJSONData() {
+            try {
+                // 加载道路数据
+                console.log('正在加载道路数据...');
+                const waysResponse = await fetch('/data/ways.geojson');
+                if (!waysResponse.ok) {
+                    throw new Error(`加载道路数据失败: ${waysResponse.status} ${waysResponse.statusText}`);
+                }
+                const waysData = await waysResponse.json();
+                console.log('道路数据加载成功:', waysData);
+
+                // 加载点数据
+                console.log('正在加载点数据...');
+                const pointsResponse = await fetch('/data/points.geojson');
+                if (!pointsResponse.ok) {
+                    throw new Error(`加载点数据失败: ${pointsResponse.status} ${pointsResponse.statusText}`);
+                }
+                const pointsData = await pointsResponse.json();
+                console.log('点数据加载成功:', pointsData);
+
+                // 加载多边形数据
+                console.log('正在加载多边形数据...');
+                const multipolygonsResponse = await fetch('/data/multipolygons.geojson');
+                if (!multipolygonsResponse.ok) {
+                    throw new Error(`加载多边形数据失败: ${multipolygonsResponse.status} ${multipolygonsResponse.statusText}`);
+                }
+                const multipolygonsData = await multipolygonsResponse.json();
+                console.log('多边形数据加载成功:', multipolygonsData);
+
+                // 添加道路图层
+                const waysLayer = L.geoJSON(waysData, {
+                    style: function(feature) {
+                        return {
+                            color: '#3498db',
+                            weight: 3,
+                            opacity: 0.7
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        if (feature.properties && feature.properties.name) {
+                            layer.bindPopup(`<b>${feature.properties.name}</b><br>类型：${feature.properties.highway || '未知'}`);
+                        }
+                    }
+                }).addTo(map);
+
+                // 添加点图层
+                const pointsLayer = L.geoJSON(pointsData, {
+                    pointToLayer: function(feature, latlng) {
+                        return L.circleMarker(latlng, {
+                            radius: 6,
+                            fillColor: '#e74c3c',
+                            color: '#fff',
+                            weight: 1,
+                            opacity: 1,
+                            fillOpacity: 0.8
+                        });
+                    },
+                    onEachFeature: function(feature, layer) {
+                        let clickTimer = null;
+                        
+                        // 单击显示信息
+                        layer.on('click', function(e) {
+                            if (clickTimer === null) {
+                                clickTimer = setTimeout(function() {
+                                    clickTimer = null;
+                                    // 显示地点信息
+                                    if (feature.properties && feature.properties.name) {
+                                        const popupContent = document.createElement('div');
+                                        popupContent.style.minWidth = '200px';
+                                        popupContent.innerHTML = `
+                                            <div style="margin-bottom: 10px;">
+                                                <b>${feature.properties.name}</b><br>
+                                                类型：${feature.properties.amenity || '未知'}
+                                            </div>
+                                        `;
+                                        layer.bindPopup(popupContent).openPopup();
+                                    }
+                                }, 250); // 250ms 的延迟，用于区分单击和双击
+                            }
+                        });
+
+                        // 双击显示起点/终点选项
+                        layer.on('dblclick', function(e) {
+                            clearTimeout(clickTimer);
+                            clickTimer = null;
+                            selectedPoint = e.latlng;
+                            
+                            if (feature.properties && feature.properties.name) {
+                                const popupContent = document.createElement('div');
+                                popupContent.style.minWidth = '200px';
+                                popupContent.innerHTML = `
+                                    <div style="margin-bottom: 10px;">
+                                        <b>${feature.properties.name}</b><br>
+                                        类型：${feature.properties.amenity || '未知'}
+                                    </div>
+                                `;
+                                
+                                // 创建按钮容器
+                                const buttonContainer = document.createElement('div');
+                                buttonContainer.style.display = 'flex';
+                                buttonContainer.style.gap = '5px';
+                                
+                                // 创建起点按钮
+                                const startButton = document.createElement('button');
+                                startButton.textContent = '设为起点';
+                                startButton.style.flex = '1';
+                                startButton.onclick = function() {
+                                    setAsStartPoint();
+                                    layer.closePopup();
+                                };
+                                
+                                // 创建终点按钮
+                                const endButton = document.createElement('button');
+                                endButton.textContent = '设为终点';
+                                endButton.style.flex = '1';
+                                endButton.onclick = function() {
+                                    setAsEndPoint();
+                                    layer.closePopup();
+                                };
+                                
+                                buttonContainer.appendChild(startButton);
+                                buttonContainer.appendChild(endButton);
+                                popupContent.appendChild(buttonContainer);
+                                
+                                layer.bindPopup(popupContent).openPopup();
+                            }
+                        });
+                    }
+                }).addTo(map);
+
+                // 添加多边形图层
+                const multipolygonsLayer = L.geoJSON(multipolygonsData, {
+                    style: function(feature) {
+                        return {
+                            fillColor: '#2ecc71',
+                            weight: 2,
+                            opacity: 1,
+                            color: '#27ae60',
+                            fillOpacity: 0.3
+                        };
+                    },
+                    onEachFeature: function(feature, layer) {
+                        if (feature.properties && feature.properties.name) {
+                            layer.bindPopup(`<b>${feature.properties.name}</b><br>类型：${feature.properties.leisure || '未知'}`);
+                        }
+                    }
+                }).addTo(map);
+
+                // 调整地图视图以显示所有数据
+                const allLayers = [waysLayer, pointsLayer, multipolygonsLayer];
+                const bounds = L.featureGroup(allLayers).getBounds();
+                map.fitBounds(bounds, {
+                    padding: [50, 50]
+                });
+
+                // 添加图层控制
+                const overlayMaps = {
+                    "道路": waysLayer,
+                    "景点": pointsLayer,
+                    "区域": multipolygonsLayer
+                };
+                L.control.layers(null, overlayMaps).addTo(map);
+
+            } catch (error) {
+                console.error('加载 GeoJSON 数据失败:', error);
+                // 显示错误信息给用户
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255,0,0,0.1); padding: 20px; border-radius: 5px; text-align: center; z-index: 1000;';
+                errorDiv.innerHTML = `
+                    <h3 style="color: #e74c3c;">加载数据失败</h3>
+                    <p>${error.message}</p>
+                    <p>请确保 GeoJSON 文件已正确放置在 public/data 目录下</p>
+                `;
+                document.getElementById('routeMap').appendChild(errorDiv);
+            }
+        }
+
+        // 调用加载函数
+        loadGeoJSONData();
+
+        // 设置为起点
+        function setAsStartPoint(latlng) {
+            // 移除旧的起点标记（如果存在）
+            if (startMarker) {
+                map.removeLayer(startMarker);
+            }
+            // 添加新的起点标记
+            startMarker = L.marker(latlng, { icon: startIcon }).addTo(map);
+            // 更新输入框的值
+            document.getElementById('startPoint').value = `${latlng.lng},${latlng.lat}`;
+        }
+
+        // 设置为终点
+        function setAsEndPoint(latlng) {
+            // 移除旧的终点标记（如果存在）
+            if (endMarker) {
+                map.removeLayer(endMarker);
+            }
+            // 添加新的终点标记
+            endMarker = L.marker(latlng, { icon: endIcon }).addTo(map);
+            // 更新输入框的值
+            document.getElementById('endPoint').value = `${latlng.lng},${latlng.lat}`;
+        }
+
+        // 添加途经点函数
+        function addWaypoint(latlng) {
+            const container = document.getElementById('waypointsContainer');
+            const waypointDiv = document.createElement('div');
+            waypointDiv.style.cssText = 'display: flex; gap: 5px; margin-bottom: 10px; align-items: center; position: relative;';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = '途经点（经度,纬度）';
+            input.style.cssText = 'flex: 1; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;';
+            input.value = `${latlng.lng},${latlng.lat}`; // 设置输入框的值
+
+            // 添加途经点标记
+            const marker = L.marker(latlng, { icon: waypointIcon }).addTo(map);
+            waypointMarkers.push(marker); // 将标记存储到数组中
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+            deleteBtn.onclick = function() {
+                container.removeChild(waypointDiv);
+                // 移除对应的地图标记
+                map.removeLayer(marker);
+                // 从数组中移除标记
+                const index = waypointMarkers.indexOf(marker);
+                if (index > -1) {
+                    waypointMarkers.splice(index, 1);
+                }
+            };
+            deleteBtn.style.cssText = `
+                position: absolute;
+                right: 4px;             /* 稍微离右边留点间距 */
+                top: 50%;
+                transform: translateY(-50%);
+                padding: 2px;
+                width: 16px;
+                height: 16px;
+                background: #e74c3c;
+                color: white;
+                border: none;
+                border-radius: 50%;     /* 圆形按钮 */
+                cursor: pointer;
+                font-size: 10px;
+                line-height: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                `;
+            
+            waypointDiv.appendChild(input);
+            waypointDiv.appendChild(deleteBtn);
+            container.appendChild(waypointDiv);
+        }
+
+        // 获取所有途经点
+        function getWaypoints() {
+            const inputs = document.querySelectorAll('#waypointsContainer input');
+            return Array.from(inputs)
+                .map(input => {
+                    const coords = input.value.split(',');
+                    return coords.length === 2 ? [parseFloat(coords[0]), parseFloat(coords[1])] : null;
+                })
+                .filter(coord => coord !== null);
+        }
+
+        // 修改计算路线函数
+        async function calculateRoute() {
+            try {
+                // 获取起点和终点坐标
+                const startInput = document.getElementById('startPoint').value.split(',');
+                const endInput = document.getElementById('endPoint').value.split(',');
+                
+                const startLng = parseFloat(startInput[0]);
+                const startLat = parseFloat(startInput[1]);
+                const endLng = parseFloat(endInput[0]);
+                const endLat = parseFloat(endInput[1]);
+
+                // 获取选中的出行方式 (目前多点规划接口未使用此参数，但保留)
+                const selectedVehicles = Array.from(document.querySelectorAll('input[name="vehicles"]:checked'))
+                    .map(checkbox => checkbox.value);
+
+                // 获取导航模式 (目前多点规划接口未使用此参数，但保留)
+                const mode = parseInt(document.getElementById('routeMode').value);
+
+                // 获取途经点
+                const waypoints = getWaypoints();
+
+                let apiUrl;
+                let requestBody;
+
+                if (waypoints.length > 0) {
+                    // 如果存在途经点，调用多点规划接口
+                    apiUrl = `${API_Guojz}/api/v1/path_planning/multi-point-route`;
+                    // 构建包含起点、途经点和终点的完整路径点列表
+                    const allPoints = [
+                        [startLng, startLat],
+                        ...waypoints,
+                        [endLng, endLat]
+                    ];
+                    requestBody = JSON.stringify({
+                        waypoints: allPoints,
+                        return_to_start: false // 根据接口需求调整，如果需要回到起点则设为true
+                        // 多点规划接口可能不支持 mode 和 vehicles 参数，根据实际API调整
+                    });
+                } else {
+                    // 如果没有途经点，调用单点规划接口
+                    apiUrl = `${API_Guojz}/api/v1/path_planning/shortest-path`;
+                    requestBody = JSON.stringify({
+                        start: [startLng, startLat],
+                        end: [endLng, endLat],
+                        mode: mode,
+                        vehicles: selectedVehicles
+                    });
+                }
+
+                // 调用导航接口
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: requestBody
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    // 处理返回的路径点
+                    const path = result.path;
+
+                    let latlngs;
+
+                    // 判断返回的数据结构，适应mode 3的新格式
+                    if (path && path.length > 0 && path[0].node !== undefined) {
+                        // 新格式 (mode 3)
+                        latlngs = path.map(point => [point.node[1], point.node[0]]);
+                        // 显示距离和时间信息 (mode 3)
+                        const distance = result.distance !== null ? (result.distance / 1000).toFixed(2) : '未知';
+                        const time = result.time ? Math.ceil(result.time / 60) : '未知';
+
+                        document.getElementById('routeInfo').innerHTML = `
+                            <p>预计时间：${time} 分钟</p>
+                        `;
+
+                    } else if (path && path.length > 0 && Array.isArray(path[0])) {
+                        // 旧格式 (单点或多点规划)
+                        // 将路径点转换为 Leaflet 的 LatLng 对象数组
+                        latlngs = path.map(point => [point[1], point[0]]);
+                        
+                        // 获取当前选择的模式
+                        const mode = parseInt(document.getElementById('routeMode').value);
+                        let routeInfoHtml = '';
+
+                        if (mode === 1) {
+                            // mode 1 只显示距离
+                            if (result.distance !== undefined && result.distance !== null) {
+                                routeInfoHtml = `<p>预计距离：${(result.distance / 1000).toFixed(2)} 公里</p>`;
+                            }
+                        } else if (mode === 2) {
+                            // mode 2 显示时间（从秒转换为分钟）
+                            if (result.time !== undefined && result.time !== null) {
+                                const minutes = Math.ceil(result.time / 60);
+                                routeInfoHtml = `<p>预计时间：${minutes} 分钟</p>`;
+                            }
+                        } else {
+                            // mode 3 显示时间
+                            const time = result.total_time ? Math.ceil(result.total_time / 60) : '未知';
+                            routeInfoHtml = `<p>预计时间：${time} 分钟</p>`;
+                        }
+
+                        // 显示访问顺序（如果有）
+                        if (result.visit_order && result.visit_order.length > 0) {
+                            const startInput = document.getElementById('startPoint').value.split(',');
+                            const endInput = document.getElementById('endPoint').value.split(',');
+                            const waypoints = getWaypoints();
+                            const allPoints = [
+                                [parseFloat(startInput[0]), parseFloat(startInput[1])],
+                                ...waypoints,
+                                [parseFloat(endInput[0]), parseFloat(endInput[1])]
+                            ];
+                            
+                            const pointLabels = ['起点', ...waypoints.map((_, i) => `途经点${i + 1}`), '终点'];
+                            const orderedLabels = result.visit_order
+                                .filter(index => index >= 0 && index < pointLabels.length)
+                                .map(index => pointLabels[index])
+                                .join(' -> ');
+                            routeInfoHtml += `<p>访问顺序：${orderedLabels}</p>`;
+                        }
+
+                        document.getElementById('routeInfo').innerHTML = routeInfoHtml;
+
+                    } else {
+                         throw new Error('无法识别的路径数据格式。');
+                    }
+
+                    
+                    // 绘制路径 (两种格式都使用 latlngs 绘制)
+                    if (routeLayer) {
+                        map.removeLayer(routeLayer);
+                    }
+                    routeLayer = L.polyline(latlngs, {
+                        color: 'blue',
+                        weight: 3
+                    }).addTo(map);
+
+                    // 调整地图视图以显示整个路径
+                    if (latlngs.length > 0) {
+                         map.fitBounds(routeLayer.getBounds());
+                    }
+
+
+                } else {
+                    // 检查是否是 mode 3 的特殊错误情况
+                    const mode = parseInt(document.getElementById('routeMode').value);
+                    const selectedVehicles = Array.from(document.querySelectorAll('input[name="vehicles"]:checked'))
+                        .map(checkbox => checkbox.value);
+                    
+                    if (mode === 3 && selectedVehicles.length === 1 && selectedVehicles[0] === 'bicycle') {
+                        document.getElementById('routeInfo').innerHTML = `
+                            <p style="color: orange;">不好意思，目前您的行程只选择自行车的话有的路不能通过，请选择自行车和步行~</p>
+                        `;
+                    } else {
+                        document.getElementById('routeInfo').innerHTML = `
+                            <p style="color: red;">获取路线失败：${result.message || '未知错误'}</p>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('路线计算失败:', error);
+                // 检查是否是 mode 3 的特殊错误情况
+                const mode = parseInt(document.getElementById('routeMode').value);
+                const selectedVehicles = Array.from(document.querySelectorAll('input[name="vehicles"]:checked'))
+                    .map(checkbox => checkbox.value);
+                
+                if (mode === 3 && selectedVehicles.length === 1 && selectedVehicles[0] === 'bicycle') {
+                    document.getElementById('routeInfo').innerHTML = `
+                        <p style="color: orange;">不好意思，目前您的行程只选择自行车的话有的路不能通过，请选择自行车和步行~</p>
+                    `;
+                } else {
+                    document.getElementById('routeInfo').innerHTML = `
+                        <p style="color: red;">路线计算失败: ${error.message}</p>
+                    `;
+                }
+            }
+        }
+
+        // 添加查询点标记图标
+        const queryPointIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-orange.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // 存储查询点标记
+        let queryPointMarker = null;
+
+        // 查询附近设施函数
+        async function searchNearbyFacilities() {
+            const coordsInput = document.getElementById('nearbyCoords').value;
+            const amenityType = document.getElementById('amenityType').value;
+            const resultsDiv = document.getElementById('nearbyResults');
+            resultsDiv.innerHTML = ''; // 清空之前的结果
+
+            // 清除之前的设施标记
+            clearFacilityMarkers();
+
+            // 清除之前的查询点标记
+            if (queryPointMarker) {
+                map.removeLayer(queryPointMarker);
+                queryPointMarker = null;
+            }
+
+            if (!coordsInput) {
+                resultsDiv.innerHTML = '<p style="color: orange;">请先选择查询的经纬度。</p>';
+                return;
+            }
+
+            const coords = coordsInput.split(',');
+            if (coords.length !== 2) {
+                resultsDiv.innerHTML = '<p style="color: red;">经纬度格式不正确。</p>';
+                return;
+            }
+
+            const lon = parseFloat(coords[0]);
+            const lat = parseFloat(coords[1]);
+
+            if (isNaN(lon) || isNaN(lat)) {
+                resultsDiv.innerHTML = '<p style="color: red;">无效的经纬度值。</p>';
+                return;
+            }
+
+            try {
+                resultsDiv.innerHTML = '<p>正在查询附近设施...</p>';
+                
+                // 添加查询点标记
+                queryPointMarker = L.marker([lat, lon], { icon: queryPointIcon }).addTo(map);
+                
+                // 创建查询点提示信息
+                const tooltipContent = document.createElement('div');
+                tooltipContent.innerHTML = `
+                    <div style="text-align: center;">
+                        <b>查询点</b><br>
+                        经度：${lon.toFixed(6)}<br>
+                        纬度：${lat.toFixed(6)}
+                    </div>
+                `;
+                
+                // 添加鼠标悬停效果
+                queryPointMarker.bindTooltip(tooltipContent, {
+                    permanent: false,
+                    direction: 'top',
+                    className: 'custom-tooltip'
+                });
+                
+                let url = `${API_Guojz}/api/v1/select_place/nearby?lon=${lon}&lat=${lat}`;
+                if (amenityType) {
+                    url += `&amenity=${amenityType}`;
+                }
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success && result.results && result.results.length > 0) {
+                    let facilitiesHtml = '<h4>附近设施：</h4><ul>';
+                    result.results.forEach(facility => {
+                        const name = facility.name || facility.amenity || '未知设施';
+                        const distance = facility.distance ? ` (${facility.distance.toFixed(1)} 米)` : '';
+                        facilitiesHtml += `<li>${name}${distance}</li>`;
+
+                        // 为每个设施添加标记
+                        if (facility.location && facility.location.coordinates) {
+                            const [facilityLon, facilityLat] = facility.location.coordinates;
+                            const marker = L.marker([facilityLat, facilityLon], { icon: facilityIcon }).addTo(map);
+                            
+                            // 创建弹出信息
+                            const popupContent = document.createElement('div');
+                            popupContent.style.minWidth = '200px';
+                            popupContent.innerHTML = `
+                                <div style="margin-bottom: 10px;">
+                                    <b>${name}</b><br>
+                                    类型：${facility.amenity || '未知'}<br>
+                                    距离：${facility.distance ? facility.distance.toFixed(1) + ' 米' : '未知'}
+                                </div>
+                            `;
+                            
+                            marker.bindPopup(popupContent);
+                            facilityMarkers.push(marker);
+                        } else if (facility.lon && facility.lat) {
+                            const marker = L.marker([facility.lat, facility.lon], { icon: facilityIcon }).addTo(map);
+                            
+                            // 创建弹出信息
+                            const popupContent = document.createElement('div');
+                            popupContent.style.minWidth = '200px';
+                            popupContent.innerHTML = `
+                                <div style="margin-bottom: 10px;">
+                                    <b>${name}</b><br>
+                                    类型：${facility.amenity || '未知'}<br>
+                                    距离：${facility.distance ? facility.distance.toFixed(1) + ' 米' : '未知'}
+                                </div>
+                            `;
+                            
+                            marker.bindPopup(popupContent);
+                            facilityMarkers.push(marker);
+                        }
+                    });
+                    facilitiesHtml += '</ul>';
+                    resultsDiv.innerHTML = facilitiesHtml;
+
+                    // 调整地图视图以显示所有标记
+                    if (facilityMarkers.length > 0) {
+                        const group = L.featureGroup([...facilityMarkers, queryPointMarker]);
+                        map.fitBounds(group.getBounds(), {
+                            padding: [50, 50]
+                        });
+                    }
+                } else if (result.success && result.results && result.results.length === 0) {
+                    resultsDiv.innerHTML = '<p>附近没有找到设施。</p>';
+                } else {
+                    resultsDiv.innerHTML = `<p style="color: red;">查询失败：${result.message || '未知错误'}</p>`;
+                }
+
+            } catch (error) {
+                console.error('查询附近设施失败:', error);
+                resultsDiv.innerHTML = `<p style="color: red;">查询失败: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html> 

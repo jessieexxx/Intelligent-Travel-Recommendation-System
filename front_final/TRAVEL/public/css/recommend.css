@@ -1,0 +1,140 @@
+
+
+/* 其他特定于旅游推荐页面的样式 */
+.tag-filter {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.tags-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.tag {
+    margin: 5px;
+    padding: 10px 15px;
+    background-color: #f1f1f1;
+    border-radius: 5px;
+    text-decoration: none;
+    color: #333;
+    transition: background-color 0.3s ease;
+}
+
+.tag:hover {
+    background-color: #3498db;
+    color: white;
+}
+
+.keyword-search {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.keyword-search input {
+    width: 300px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.keyword-search button {
+    padding: 10px 20px;
+    margin-left: 10px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.keyword-search button:hover {
+    background-color: #2980b9;
+}
+
+.recommend-reasons {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.recommend-results {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.result-card {
+    margin: 10px;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    width: 200px;
+}
+
+.result-card img {
+    width: 100%;
+    border-radius: 5px;
+}
+
+.result-details {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.refresh-btn {
+    display: block;
+    margin: 20px auto;
+    padding: 10px 20px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.refresh-btn:hover {
+    background-color: #2980b9;
+}
+
+/* 购物车 */
+.floating-cart {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+}
+
+.cart-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.cart-btn:hover {
+    transform: translateY(-2px);
+}
+
+.cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
